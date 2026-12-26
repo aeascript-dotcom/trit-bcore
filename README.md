@@ -7,6 +7,8 @@
 [![C++17 Zero Dependencies](https://img.shields.io/badge/C%2B%2B17-Zero%20External%20Deps-brightgreen.svg)](#quick-start)
 [![Platforms](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon%20%7C%20Linux%20x86__64%2FARM64-lightgrey.svg)](#quick-start)
 
+![TiT B-core Apple Silicon M4 E-Core vs P-Core Live Measured Proof](./docs/e_core_p_core_proof.svg)
+
 ---
 
 ## Why `TiT B-core`?
