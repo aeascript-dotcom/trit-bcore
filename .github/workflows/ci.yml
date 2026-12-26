@@ -1,0 +1,32 @@
+name: TiT B-core CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-14, ubuntu-latest ]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build library, tests, and benchmark
+        run: make all
+
+      - name: Run unit test suite
+        run: make test
+
+      - name: Run C-ABI benchmark
+        run: make bench
+
+      - name: Run Python ctypes demo
+        run: make python-demo
