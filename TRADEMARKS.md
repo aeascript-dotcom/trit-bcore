@@ -17,4 +17,4 @@ You may truthfully state that your software *"uses TiT B-core"* or *"is compatib
 - Naming a derivative product, fork, SaaS, or commercial offering in a way that suggests it is an official **TiT** or **ALAB** product.
 - Using **TiT B-core** branding to market a modified fork as the official upstream release.
 
-For trademark permissions or commercial licensing, contact `<YOUR_COMMERCIAL_EMAIL>`.
+For trademark permissions or commercial licensing, contact `aeascript@gmail.com`.

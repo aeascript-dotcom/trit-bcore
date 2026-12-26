@@ -53,7 +53,7 @@ Modern heterogeneous CPUs (like Apple Silicon M1–M4) split silicon into **Effi
 ### Build & Run Unit Tests + Benchmark
 
 ```bash
-git clone https://github.com/<YOUR_GITHUB_USER>/tit-bcore.git
+git clone https://github.com/aeascript-dotcom/tit-bcore.git
 cd tit-bcore
 
 # Build libtit_bcore (.dylib on macOS / .so on Linux), unit tests, and benchmark
@@ -144,7 +144,7 @@ tit-bcore/
 | **Closed-Source / Proprietary Embedding, Commercial SaaS, OEM** | [Commercial License](./COMMERCIAL_LICENSE.md) | **Paid License** |
 
 - **Developers, students, and researchers:** free to use, test, and study under AGPL-3.0.
-- **Companies building closed-source software or SaaS:** contact `<YOUR_COMMERCIAL_EMAIL>` (see [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)) for a Commercial License.
+- **Companies building closed-source software or SaaS:** contact `aeascript@gmail.com` (see [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)) for a Commercial License.
 - **Trademarks:** `TiT`, `TiT B-core`, `Break Core`, `.TiTF`, `B333T`, and `ALAB` are reserved trademarks of **ALAB / Eddy**. See [TRADEMARKS.md](./TRADEMARKS.md).
 
 ---

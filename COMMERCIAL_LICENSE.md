@@ -39,7 +39,7 @@ You **must** obtain a **Commercial License** from **ALAB / Eddy** if you wish to
 ## How to Request a Commercial License
 
 Contact **ALAB / Eddy** directly:
-- **Email:** `<YOUR_COMMERCIAL_EMAIL>` *(replace with your real email before publishing)*
+- **Email:** `aeascript@gmail.com`
 - **Subject:** `TiT B-core Commercial License Inquiry — <Your Company / Product>`
 
 Please include:
