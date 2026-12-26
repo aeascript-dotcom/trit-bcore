@@ -1,8 +1,9 @@
 # TiT B-core (`Break Core`)
 
-> **Lock-Free Dual-Rail Balanced-Ternary (`Pure Base-3`) Execution Engine with 3-Phase Hardware Isolation (`0° Guard | Zone 0 Ring | 120°/240° Action`) and Native ARM64 JIT.**
+> **Take Control of Your Apple Silicon E-Cores & P-Cores — Lock-Free Dual-Rail Workload Engine (`E-Core Guard Rail → Zone 0 Zero-Skip → P-Core ARM64 JIT`).**
 
 [![License: Dual AGPL-3.0 / Commercial](https://img.shields.io/badge/License-AGPL--3.0%20%7C%20Commercial-blue.svg)](./COMMERCIAL_LICENSE.md)
+[![Apple Silicon M1-M4](https://img.shields.io/badge/Apple%20Silicon-M1%20%E2%80%A2%20M2%20%E2%80%A2%20M3%20%E2%80%A2%20M4-black.svg)](#quick-start)
 [![C++17 Zero Dependencies](https://img.shields.io/badge/C%2B%2B17-Zero%20External%20Deps-brightgreen.svg)](#quick-start)
 [![Platforms](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon%20%7C%20Linux%20x86__64%2FARM64-lightgrey.svg)](#quick-start)
 
@@ -10,9 +11,14 @@
 
 ## Why `TiT B-core`?
 
-Modern heterogeneous CPUs (like Apple Silicon M1–M4) split silicon into **Efficiency Cores (E-Cores)** and **Performance Cores (P-Cores)**, yet most runtimes treat them as a single undifferentiated thread pool.
+Every Apple Silicon Mac (M1 / M2 / M3 / M4) has two fundamentally different kinds of CPU cores — **Efficiency Cores (E-Cores)** and **Performance Cores (P-Cores)** — yet most apps dump every task into the same generic thread pool and hope the OS guesses right.
 
-**`TiT B-core`** maps a **3-Phase Balanced-Ternary (`-1 / 0 / +1`)** security & compute pipeline directly onto dual-rail CPU lanes:
+**`TiT B-core`** puts you back in direct control of your Mac's cores by splitting workloads into a **Lock-Free Dual-Rail Pipeline**:
+- **E-Cores (`QOS_CLASS_UTILITY`)** act as a low-power **Guard & Filter Rail (`-1`)** — validating, rate-limiting, and veto-cutting bad/PII inputs *before* they ever wake a Performance Core.
+- **Zone 0 Lock-Free Ring (`0`)** instantly bypasses unchanged steady-state inputs (**Zero-Skip**), saving CPU cycles and battery.
+- **P-Cores (`QOS_CLASS_USER_INTERACTIVE` + native ARM64 `MAP_JIT`)** stay 100% dedicated to **clean, heavy compute (`+1`)**.
+
+Under the hood, `TiT B-core` uses a compact **3-Phase Balanced-Ternary (`Pure Base-3`, `-1 / 0 / +1`)** engine (`0° Guard → 120° Core → 240° Public`) packed into standard bytes (`0..242`), keeping memory footprint at `~5 MB` RSS with **zero external dependencies** — and automatically adapts to `1:1` CPU-pinned dual rails on Linux x86_64/ARM64.
 
 ```text
   Incoming Batch (C-ABI / Python / Swift / C++)
