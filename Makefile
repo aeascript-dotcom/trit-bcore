@@ -24,13 +24,15 @@ else
   endif
 endif
 
-LIB_BCORE  := $(BIN_DIR)/libtit_bcore.$(LIB_EXT)
-TEST_BIN   := $(BIN_DIR)/test_tit_dual_rail_m4
-BENCH_BIN  := $(BIN_DIR)/bench_bcore
+LIB_BCORE      := $(BIN_DIR)/libtit_bcore.$(LIB_EXT)
+TEST_BIN       := $(BIN_DIR)/test_tit_dual_rail_m4
+TEST_GEN_BIN   := $(BIN_DIR)/test_tit_bcore_generic
+BENCH_BIN      := $(BIN_DIR)/bench_bcore
+CPP_DEMO_BIN   := $(BIN_DIR)/cpp_generic_demo
 
-.PHONY: all lib test bench python-demo clean
+.PHONY: all lib test bench cpp-demo python-demo clean
 
-all: lib $(TEST_BIN) $(BENCH_BIN)
+all: lib $(TEST_BIN) $(TEST_GEN_BIN) $(BENCH_BIN) $(CPP_DEMO_BIN)
 
 $(BIN_DIR):
 	@mkdir -p $(BIN_DIR)
@@ -43,14 +45,24 @@ $(LIB_BCORE): src/tit_bcore_c_api.cpp include/tit_bcore_c_api.h include/tit_dual
 $(TEST_BIN): tests/test_tit_dual_rail_m4.cpp include/tit_dual_rail_m4.hpp | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) tests/test_tit_dual_rail_m4.cpp -o $@ $(LDFLAGS)
 
+$(TEST_GEN_BIN): tests/test_tit_bcore_generic.cpp include/tit_bcore_generic.hpp | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) tests/test_tit_bcore_generic.cpp -o $@ -lpthread
+
 $(BENCH_BIN): bench/bench_bcore.cpp $(LIB_BCORE) include/tit_bcore_c_api.h | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) bench/bench_bcore.cpp -L$(BIN_DIR) -ltit_bcore -Wl,-rpath,'@executable_path' -Wl,-rpath,'$$ORIGIN' -o $@ $(LDFLAGS)
 
-test: $(TEST_BIN)
+$(CPP_DEMO_BIN): examples/cpp_generic_demo.cpp include/tit_bcore_generic.hpp | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) examples/cpp_generic_demo.cpp -o $@ -lpthread
+
+test: $(TEST_BIN) $(TEST_GEN_BIN)
 	./$(TEST_BIN)
+	./$(TEST_GEN_BIN)
 
 bench: $(BENCH_BIN)
 	./$(BENCH_BIN) examples/sample_s77.TiTF
+
+cpp-demo: $(CPP_DEMO_BIN)
+	./$(CPP_DEMO_BIN)
 
 python-demo: lib
 	python3 examples/python_bcore_demo.py

@@ -73,6 +73,9 @@ make test
 # Run the reproducible C-ABI benchmark on the included 48-byte .TiTF binary
 make bench
 
+# Run the header-only Generic C++17 E-Core / P-Core demo (no .TiTF needed)
+make cpp-demo
+
 # Run the zero-dependency Python ctypes demo
 make python-demo
 ```
@@ -90,6 +93,31 @@ make python-demo
 | **Python `ctypes` Demo** (`20% PII`) | `1,000` | `0.55 ms` | `0.55 µs` | `200` veto | `1000/1000` |
 
 *Measured with `make bench` & `make python-demo` on macOS Apple M4 (`Peak RSS = 5.12 MB`, `QoS = 4E/4P`, `0` third-party dynamic libraries via `otool -L`).*
+
+---
+
+## Use with Your Own C++17 Functions (Header-Only · No `.TiTF` Needed)
+
+Drop [`include/tit_bcore_generic.hpp`](./include/tit_bcore_generic.hpp) into any macOS or Linux C++17 project to split your own workloads directly across **E-Cores (`Guard`)** and **P-Cores (`Action`)**:
+
+```cpp
+#include "tit_bcore_generic.hpp"
+
+// -1 Rail: runs on Apple Silicon E-Cores (QOS_CLASS_UTILITY)
+auto guard_fn = [](const Request& req) {
+    return req.has_pii ? tit::GuardVerdict::Veto : tit::GuardVerdict::Pass;
+};
+
+// +1 Rail: runs on Apple Silicon P-Cores (QOS_CLASS_USER_INTERACTIVE)
+auto action_fn = [](const Request& req) {
+    return heavy_compute(req.value);
+};
+
+tit::GenericDualRail<Request, uint64_t> engine(guard_fn, action_fn);
+auto results = engine.execute_batch(requests, /*enable_zero_skip=*/true);
+```
+
+See [`examples/cpp_generic_demo.cpp`](./examples/cpp_generic_demo.cpp) (`make cpp-demo`).
 
 ---
 
