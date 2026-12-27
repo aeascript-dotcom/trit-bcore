@@ -1,7 +1,7 @@
-// Unit tests for tit::GenericDualRail (include/tit_bcore_generic.hpp)
+// Unit tests for trit::GenericDualRail (include/trit_bcore_generic.hpp)
 // Copyright (c) 2026 ALAB / Eddy. Dual-Licensed: AGPL-3.0 OR Commercial.
 
-#include "tit_bcore_generic.hpp"
+#include "trit_bcore_generic.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -27,8 +27,8 @@ struct Item {
 };
 
 int main() {
-    auto guard = [](const Item& it) -> tit::GuardVerdict {
-        return (it.bad || it.x < 0) ? tit::GuardVerdict::Veto : tit::GuardVerdict::Pass;
+    auto guard = [](const Item& it) -> trit::GuardVerdict {
+        return (it.bad || it.x < 0) ? trit::GuardVerdict::Veto : trit::GuardVerdict::Pass;
     };
     auto action = [](const Item& it) -> int64_t {
         return static_cast<int64_t>(it.x) * static_cast<int64_t>(it.x) + 7;
@@ -36,10 +36,10 @@ int main() {
 
     // Test 1: Auto-lane detection & QoS/affinity
     {
-        tit::GenericDualRail<Item, int64_t> eng(guard, action);
+        trit::GenericDualRail<Item, int64_t> eng(guard, action);
         auto st = eng.stats();
         CHECK(st.lanes >= 1 && st.lanes <= 4, "auto lane count in [1..4]");
-#if TIT_GENERIC_HAS_APPLE_QOS
+#if TRIT_GENERIC_HAS_APPLE_QOS
         CHECK(st.e_qos_ok == st.lanes, "all E-core guard lanes set QOS_CLASS_UTILITY");
         CHECK(st.p_qos_ok == st.lanes, "all P-core action lanes set QOS_CLASS_USER_INTERACTIVE");
 #endif
@@ -50,11 +50,11 @@ int main() {
 
         // Single clean & single veto
         auto one_clean = eng.execute_batch({Item{9, false}}, false);
-        CHECK(one_clean.size() == 1 && one_clean[0].verdict == tit::GuardVerdict::Pass && one_clean[0].value == 88,
+        CHECK(one_clean.size() == 1 && one_clean[0].verdict == trit::GuardVerdict::Pass && one_clean[0].value == 88,
               "single clean item parity");
 
         auto one_veto = eng.execute_batch({Item{9, true}}, false);
-        CHECK(one_veto.size() == 1 && one_veto[0].verdict == tit::GuardVerdict::Veto && one_veto[0].value == 0,
+        CHECK(one_veto.size() == 1 && one_veto[0].verdict == trit::GuardVerdict::Veto && one_veto[0].value == 0,
               "single veto item cut at guard");
 
         // 80% Veto Cut batch (2,000 items)
@@ -69,9 +69,9 @@ int main() {
         size_t mismatches = 0;
         for (size_t i = 0; i < pii.size(); ++i) {
             if (pii[i].bad) {
-                if (pii_out[i].verdict != tit::GuardVerdict::Veto || pii_out[i].value != 0) ++mismatches;
+                if (pii_out[i].verdict != trit::GuardVerdict::Veto || pii_out[i].value != 0) ++mismatches;
             } else {
-                if (pii_out[i].verdict != tit::GuardVerdict::Pass || pii_out[i].value != action(pii[i])) ++mismatches;
+                if (pii_out[i].verdict != trit::GuardVerdict::Pass || pii_out[i].value != action(pii[i])) ++mismatches;
             }
         }
         CHECK(mismatches == 0, "2000-item 80% veto batch bit-exact parity");
@@ -88,7 +88,7 @@ int main() {
 
         size_t z_mis = 0;
         for (size_t i = 0; i < steady.size(); ++i) {
-            if (z_out[i].verdict == tit::GuardVerdict::Veto || z_out[i].value != action(steady[i])) ++z_mis;
+            if (z_out[i].verdict == trit::GuardVerdict::Veto || z_out[i].value != action(steady[i])) ++z_mis;
         }
         CHECK(z_mis == 0, "2000-item steady zero-skip parity");
         CHECK((post_z.zero_skips - pre_z.zero_skips) >= 1900, "zone 0 skipped >= 1900 steady items");
@@ -97,7 +97,7 @@ int main() {
 
     // Test 2: Explicit 1-lane mode (works on 2-core VMs/CI)
     {
-        tit::GenericDualRail<Item, int64_t> eng1(guard, action, 1);
+        trit::GenericDualRail<Item, int64_t> eng1(guard, action, 1);
         CHECK(eng1.stats().lanes == 1, "explicit 1-lane constructor");
         std::vector<Item> batch(250);
         for (size_t i = 0; i < batch.size(); ++i) batch[i] = Item{static_cast<int32_t>(i), (i % 2 == 0)};
@@ -105,14 +105,14 @@ int main() {
         size_t ok = 0;
         for (size_t i = 0; i < batch.size(); ++i) {
             if (batch[i].bad) {
-                if (out[i].verdict == tit::GuardVerdict::Veto) ++ok;
+                if (out[i].verdict == trit::GuardVerdict::Veto) ++ok;
             } else {
-                if (out[i].verdict == tit::GuardVerdict::Pass && out[i].value == action(batch[i])) ++ok;
+                if (out[i].verdict == trit::GuardVerdict::Pass && out[i].value == action(batch[i])) ++ok;
             }
         }
         CHECK(ok == batch.size(), "1-lane batch parity 250/250");
     }
 
-    std::printf("test_tit_bcore_generic: pass=%d fail=%d\n", g_pass, g_fail);
+    std::printf("test_trit_bcore_generic: pass=%d fail=%d\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

@@ -1,6 +1,6 @@
 #pragma once
 // ============================================================================
-// TiT B-core Generic Dual-Rail C++17 Header (Apple Silicon E-Core / P-Core & Linux)
+// Trit B-core Generic Dual-Rail C++17 Header (Apple Silicon E-Core / P-Core & Linux)
 // Copyright (c) 2026 ALAB / Eddy. Dual-Licensed: AGPL-3.0 OR Commercial.
 //
 // Drop-in header-only engine that lets any C++17 app explicitly split work across:
@@ -26,16 +26,16 @@
 #if defined(__APPLE__)
 #include <pthread.h>
 #include <pthread/qos.h>
-#define TIT_GENERIC_HAS_APPLE_QOS 1
+#define TRIT_GENERIC_HAS_APPLE_QOS 1
 #elif defined(__linux__)
 #include <pthread.h>
 #include <sched.h>
-#define TIT_GENERIC_HAS_APPLE_QOS 0
+#define TRIT_GENERIC_HAS_APPLE_QOS 0
 #else
-#define TIT_GENERIC_HAS_APPLE_QOS 0
+#define TRIT_GENERIC_HAS_APPLE_QOS 0
 #endif
 
-namespace tit {
+namespace trit {
 
 enum class GuardVerdict : int8_t {
     Veto = -1, // Dropped at E-Core Guard — never wakes P-Core Action lane
@@ -192,12 +192,11 @@ private:
         std::atomic<bool> e_qos_ok{false};
         std::atomic<bool> p_qos_ok{false};
 
-        // Batch dispatch handoff
-        const In*          in_ptr   = nullptr;
-        GenericResult<Out>* out_ptr = nullptr;
-        size_t             start    = 0;
-        size_t             end      = 0;
-        bool               zskip_on = false;
+        const In*           in_ptr   = nullptr;
+        GenericResult<Out>* out_ptr  = nullptr;
+        size_t              start    = 0;
+        size_t              end      = 0;
+        bool                zskip_on = false;
 
         alignas(64) std::atomic<uint64_t> job_seq{0};
         alignas(64) std::atomic<bool>     done{true};
@@ -212,7 +211,6 @@ private:
         In   last_clean_in{};
         Out  last_clean_out{};
 
-        // Counters
         alignas(64) std::atomic<uint64_t> guard_runs{0};
         alignas(64) std::atomic<uint64_t> action_runs{0};
         alignas(64) std::atomic<uint64_t> veto_cuts{0};
@@ -248,12 +246,12 @@ private:
     }
 
     static bool pin_guard_thread(uint32_t lane_id) {
-#if TIT_GENERIC_HAS_APPLE_QOS
+#if TRIT_GENERIC_HAS_APPLE_QOS
         (void)lane_id;
-        pthread_setname_np("tit_bcore_e_guard");
+        pthread_setname_np("trit_bcore_e_guard");
         return pthread_set_qos_class_self_np(QOS_CLASS_UTILITY, 0) == 0;
 #elif defined(__linux__)
-        pthread_setname_np(pthread_self(), "tit_bcore_guard");
+        pthread_setname_np(pthread_self(), "trit_bcore_grd");
         cpu_set_t set;
         CPU_ZERO(&set);
         CPU_SET(lane_id, &set);
@@ -265,13 +263,13 @@ private:
     }
 
     static bool pin_action_thread(uint32_t lane_id, uint32_t num_lanes) {
-#if TIT_GENERIC_HAS_APPLE_QOS
+#if TRIT_GENERIC_HAS_APPLE_QOS
         (void)lane_id;
         (void)num_lanes;
-        pthread_setname_np("tit_bcore_p_action");
+        pthread_setname_np("trit_bcore_p_action");
         return pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0) == 0;
 #elif defined(__linux__)
-        pthread_setname_np(pthread_self(), "tit_bcore_act");
+        pthread_setname_np(pthread_self(), "trit_bcore_act");
         cpu_set_t set;
         CPU_ZERO(&set);
         CPU_SET(num_lanes + lane_id, &set);
@@ -323,8 +321,6 @@ private:
 
             st.guard_runs.fetch_add(local_guard, std::memory_order_relaxed);
             st.veto_cuts.fetch_add(local_veto, std::memory_order_relaxed);
-
-            // Signal end-of-batch to paired Action lane
             push_ring(st, RingEntry{0, GuardVerdict::Pass, true});
         }
     }
@@ -375,4 +371,4 @@ private:
     std::array<std::unique_ptr<LaneState>, MAX_LANES> lanes_{};
 };
 
-} // namespace tit
+} // namespace trit

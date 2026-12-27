@@ -1,4 +1,4 @@
-TiT B-core ("Break Core")
+Trit B-core ("Break Core")
 Copyright (c) 2026 ALAB / Eddy. All rights reserved.
 
 This software is dual-licensed:
@@ -9,5 +9,5 @@ All third-party system libraries linked at runtime (such as standard C/C++
 runtime, pthreads, and optional zlib / Apple Compression framework) remain
 the property of their respective copyright holders.
 
-Trademark rights in "TiT", "TiT B-core", "Break Core", ".TiTF", "B333T",
-and "ALAB" are explicitly reserved. See TRADEMARKS.md.
+Trademark rights in "Trit B-core", "Break Core", "B333T", and "ALAB"
+are explicitly reserved. See TRADEMARKS.md.

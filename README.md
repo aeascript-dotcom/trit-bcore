@@ -1,4 +1,4 @@
-# TiT B-core (`Break Core`)
+# Trit B-core (`Break Core`)
 
 > **Take Control of Your Apple Silicon E-Cores & P-Cores — Lock-Free Dual-Rail Workload Engine (`E-Core Guard Rail → Zone 0 Zero-Skip → P-Core ARM64 JIT`).**
 
@@ -7,20 +7,20 @@
 [![C++17 Zero Dependencies](https://img.shields.io/badge/C%2B%2B17-Zero%20External%20Deps-brightgreen.svg)](#quick-start)
 [![Platforms](https://img.shields.io/badge/Platform-macOS%20Apple%20Silicon%20%7C%20Linux%20x86__64%2FARM64-lightgrey.svg)](#quick-start)
 
-![TiT B-core Apple Silicon M4 E-Core vs P-Core Live Measured Proof](./docs/e_core_p_core_proof.svg)
+![Trit B-core Apple Silicon M4 E-Core vs P-Core Live Measured Proof](./docs/e_core_p_core_proof.svg)
 
 ---
 
-## Why `TiT B-core`?
+## Why `Trit B-core`?
 
 Every Apple Silicon Mac (M1 / M2 / M3 / M4) has two fundamentally different kinds of CPU cores — **Efficiency Cores (E-Cores)** and **Performance Cores (P-Cores)** — yet most apps dump every task into the same generic thread pool and hope the OS guesses right.
 
-**`TiT B-core`** puts you back in direct control of your Mac's cores by splitting workloads into a **Lock-Free Dual-Rail Pipeline**:
+**`Trit B-core`** puts you back in direct control of your Mac's cores by splitting workloads into a **Lock-Free Dual-Rail Pipeline**:
 - **E-Cores (`QOS_CLASS_UTILITY`)** act as a low-power **Guard & Filter Rail (`-1`)** — validating, rate-limiting, and veto-cutting bad/PII inputs *before* they ever wake a Performance Core.
 - **Zone 0 Lock-Free Ring (`0`)** instantly bypasses unchanged steady-state inputs (**Zero-Skip**), saving CPU cycles and battery.
 - **P-Cores (`QOS_CLASS_USER_INTERACTIVE` + native ARM64 `MAP_JIT`)** stay 100% dedicated to **clean, heavy compute (`+1`)**.
 
-Under the hood, `TiT B-core` uses a compact **3-Phase Balanced-Ternary (`Pure Base-3`, `-1 / 0 / +1`)** engine (`0° Guard → 120° Core → 240° Public`) packed into standard bytes (`0..242`), keeping memory footprint at `~5 MB` RSS with **zero external dependencies** — and automatically adapts to `1:1` CPU-pinned dual rails on Linux x86_64/ARM64.
+Under the hood, `Trit B-core` uses a compact **3-Phase Balanced-Ternary (`Pure Base-3`, `-1 / 0 / +1`)** engine (`0° Guard → 120° Core → 240° Public`) packed into standard bytes (`0..242`), keeping memory footprint at `~5 MB` RSS with **zero external dependencies** — and automatically adapts to `1:1` CPU-pinned dual rails on Linux x86_64/ARM64.
 
 ```text
   Incoming Batch (C-ABI / Python / Swift / C++)
@@ -61,8 +61,8 @@ Under the hood, `TiT B-core` uses a compact **3-Phase Balanced-Ternary (`Pure Ba
 ### Build & Run Unit Tests + Benchmark
 
 ```bash
-git clone https://github.com/aeascript-dotcom/tit-bcore.git
-cd tit-bcore
+git clone https://github.com/aeascript-dotcom/trit-bcore.git
+cd trit-bcore
 
 # Build libtit_bcore (.dylib on macOS / .so on Linux), unit tests, and benchmark
 make all
@@ -98,14 +98,14 @@ make python-demo
 
 ## Use with Your Own C++17 Functions (Header-Only · No `.TiTF` Needed)
 
-Drop [`include/tit_bcore_generic.hpp`](./include/tit_bcore_generic.hpp) into any macOS or Linux C++17 project to split your own workloads directly across **E-Cores (`Guard`)** and **P-Cores (`Action`)**:
+Drop [`include/trit_bcore_generic.hpp`](./include/trit_bcore_generic.hpp) into any macOS or Linux C++17 project to split your own workloads directly across **E-Cores (`Guard`)** and **P-Cores (`Action`)**:
 
 ```cpp
-#include "tit_bcore_generic.hpp"
+#include "trit_bcore_generic.hpp"
 
 // -1 Rail: runs on Apple Silicon E-Cores (QOS_CLASS_UTILITY)
 auto guard_fn = [](const Request& req) {
-    return req.has_pii ? tit::GuardVerdict::Veto : tit::GuardVerdict::Pass;
+    return req.has_pii ? trit::GuardVerdict::Veto : trit::GuardVerdict::Pass;
 };
 
 // +1 Rail: runs on Apple Silicon P-Cores (QOS_CLASS_USER_INTERACTIVE)
@@ -113,7 +113,7 @@ auto action_fn = [](const Request& req) {
     return heavy_compute(req.value);
 };
 
-tit::GenericDualRail<Request, uint64_t> engine(guard_fn, action_fn);
+trit::GenericDualRail<Request, uint64_t> engine(guard_fn, action_fn);
 auto results = engine.execute_batch(requests, /*enable_zero_skip=*/true);
 ```
 
@@ -144,10 +144,11 @@ See [`examples/python_bcore_demo.py`](./examples/python_bcore_demo.py) for a com
 ## Architecture & Repository Layout
 
 ```text
-tit-bcore/
+trit-bcore/
 ├── include/
+│   ├── trit_bcore_generic.hpp  # Header-only Generic E-Core/P-Core C++17 engine
 │   ├── tit_bcore_c_api.h       # Public C-ABI (v1 / v2)
-│   ├── tit_dual_rail_m4.hpp    # TiT B-core lock-free Dual-Rail engine
+│   ├── tit_dual_rail_m4.hpp    # Trit B-core lock-free Dual-Rail engine
 │   ├── tit_jit_arm64.hpp       # Native ARM64 MAP_JIT backend (Apple Silicon)
 │   ├── tit_vm.hpp              # 3-Phase Balanced-Ternary VM (0°/120°/240°)
 │   ├── tit_titf.hpp            # Pure Base-3 .TiTF binary container reader
@@ -171,7 +172,7 @@ tit-bcore/
 
 ## Dual-License Model
 
-`TiT B-core` is **dual-licensed** by **ALAB / Eddy**:
+`Trit B-core` is **dual-licensed** by **ALAB / Eddy**:
 
 | Use Case | License | Cost |
 | :--- | :--- | :--- |
@@ -181,7 +182,7 @@ tit-bcore/
 
 - **Developers, students, and researchers:** free to use, test, and study under AGPL-3.0.
 - **Companies building closed-source software or SaaS:** contact `aeascript@gmail.com` (see [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)) for a Commercial License.
-- **Trademarks:** `TiT`, `TiT B-core`, `Break Core`, `.TiTF`, `B333T`, and `ALAB` are reserved trademarks of **ALAB / Eddy**. See [TRADEMARKS.md](./TRADEMARKS.md).
+- **Trademarks:** `Trit B-core`, `Break Core`, `B333T`, and `ALAB` are reserved trademarks of **ALAB / Eddy**. See [TRADEMARKS.md](./TRADEMARKS.md).
 
 ---
 

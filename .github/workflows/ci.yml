@@ -1,4 +1,4 @@
-name: TiT B-core CI
+name: Trit B-core CI
 
 on:
   push:

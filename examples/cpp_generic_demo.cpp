@@ -1,10 +1,10 @@
-// TiT B-core Generic Dual-Rail Demo (No .TiTF Required — Plain C++17 Lambdas)
+// Trit B-core Generic Dual-Rail Demo (Plain C++17 Lambdas)
 // Copyright (c) 2026 ALAB / Eddy. Dual-Licensed: AGPL-3.0 OR Commercial.
 //
 // Shows how any macOS Apple Silicon (or Linux) developer can split their own C++
 // workload directly across E-Cores (Guard/Filter) and P-Cores (Heavy Compute).
 
-#include "tit_bcore_generic.hpp"
+#include "trit_bcore_generic.hpp"
 
 #include <chrono>
 #include <cstdint>
@@ -30,7 +30,7 @@ static uint64_t heavy_compute(int32_t v) {
 }
 
 static void run_case(
-    tit::GenericDualRail<Request, uint64_t>& engine,
+    trit::GenericDualRail<Request, uint64_t>& engine,
     const char* label,
     const std::vector<Request>& batch,
     bool enable_zskip)
@@ -44,9 +44,9 @@ static void run_case(
     size_t ok = 0;
     for (size_t i = 0; i < batch.size(); ++i) {
         if (batch[i].has_pii || batch[i].value < 0) {
-            if (out[i].verdict == tit::GuardVerdict::Veto && out[i].value == 0) ++ok;
+            if (out[i].verdict == trit::GuardVerdict::Veto && out[i].value == 0) ++ok;
         } else {
-            if (out[i].verdict != tit::GuardVerdict::Veto &&
+            if (out[i].verdict != trit::GuardVerdict::Veto &&
                 out[i].value == heavy_compute(batch[i].value)) ++ok;
         }
     }
@@ -63,9 +63,9 @@ static void run_case(
 
 int main() {
     // 1. E-Core Guard (-1 Rail): fast validation & PII rejection
-    auto guard_fn = [](const Request& req) -> tit::GuardVerdict {
-        if (req.has_pii || req.value < 0) return tit::GuardVerdict::Veto;
-        return tit::GuardVerdict::Pass;
+    auto guard_fn = [](const Request& req) -> trit::GuardVerdict {
+        if (req.has_pii || req.value < 0) return trit::GuardVerdict::Veto;
+        return trit::GuardVerdict::Pass;
     };
 
     // 2. P-Core Action (+1 Rail): heavy compute on clean inputs only
@@ -73,9 +73,9 @@ int main() {
         return heavy_compute(req.value);
     };
 
-    tit::GenericDualRail<Request, uint64_t> engine(guard_fn, action_fn);
+    trit::GenericDualRail<Request, uint64_t> engine(guard_fn, action_fn);
     auto st = engine.stats();
-    std::printf("=== TiT B-core Generic C++17 Demo (lanes=%u, QoS=%uE/%uP) ===\n",
+    std::printf("=== Trit B-core Generic C++17 Demo (lanes=%u, QoS=%uE/%uP) ===\n",
                 st.lanes, st.e_qos_ok, st.p_qos_ok);
 
     std::vector<Request> s1(2000), s2(2000), s3(2000);
