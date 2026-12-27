@@ -11,18 +11,20 @@
 
 ## When You Can Use `Trit B-core` for Free (AGPL-3.0)
 
-You may use, modify, and study `Trit B-core` at **no cost** under the terms of the **AGPL-3.0** license if:
-- Your project is **open-source** and released under a compatible **AGPL-3.0** license (including providing full corresponding source code to network/SaaS users), OR
-- You are using it for **personal projects, private learning, or academic research** without distributing proprietary products or operating a closed-source network service.
+You may use, modify, and study `Trit B-core` at **no cost** under the terms of the **GNU AGPL-3.0** license ([`LICENSE`](./LICENSE)) if:
+- Your project is **open-source** and released under **AGPL-3.0** (including complying with Section 13 by providing Corresponding Source to remote network users of any modified or combined covered work), OR
+- You are running the software **privately** (for example, personal projects, internal evaluation, or academic research) in accordance with **AGPL-3.0 Section 2**, without conveying proprietary derivatives or operating a modified/combined network service without source disclosure.
 
 ---
 
 ## When You Need a Commercial License
 
-You **must** obtain a **Commercial License** from **ALAB / Eddy** if you wish to:
-- Embed `Trit B-core` (`libtit_bcore.dylib` / `libtit_bcore.so` / C++ headers) inside **proprietary / closed-source software**, desktop/mobile apps, or hardware/edge devices without disclosing your source code under AGPL-3.0.
-- Run `Trit B-core` (modified or unmodified) as part of a **closed-source cloud service, API, or SaaS offering** without releasing the full service source code under AGPL-3.0.
-- Distribute `Trit B-core` under an **OEM / Enterprise SLA** agreement with commercial indemnification and priority engineering support.
+You **must** obtain a **Commercial License** from **ALAB / Eddy** if you wish to use `Trit B-core` outside the obligations of **GNU AGPL-3.0**, including to:
+- Convey or embed `Trit B-core` (`libtit_bcore.dylib` / `libtit_bcore.so` / C++ headers) inside **proprietary / closed-source software**, desktop/mobile apps, or hardware/edge devices without releasing your covered work under AGPL-3.0.
+- Modify `Trit B-core` or link/combine it into a **closed-source cloud service, API, or SaaS offering** that interacts with users remotely over a network (**AGPL-3.0 Section 13**) without offering the Corresponding Source of the covered work under AGPL-3.0.
+- Deploy `Trit B-core` under an **OEM / Enterprise SLA** agreement with commercial terms, indemnification, or priority engineering support.
+
+*(This overview is a plain-language summary. For open-source usage, the authoritative legal terms are the full text of GNU AGPL-3.0 in [`LICENSE`](./LICENSE).)*
 
 ---
 
